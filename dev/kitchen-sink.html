@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('plsql-lab:theme');if(t==='light'||t==='dark')document.querySelector('meta[name="color-scheme"]').content=t}catch(e){}</script>
+<title>Kitchen Sink · PL/SQL-Labor</title>
+<base href="../">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Kapitelliste"></aside>
+  <main id="main">
+    <header class="hero"><div class="eyebrow">Dev</div><h1>Kitchen <em>Sink</em></h1><p class="lead">Je ein Beispiel pro Übungstyp.</p></header>
+    <section id="code" data-nav="Codeblock"><h2>Codeblock</h2>
+<pre data-numbers><code class="plsql">
+DECLARE
+    v_text VARCHAR2(30) := 'It''s fine';  -- Kommentar
+BEGIN
+    dbms_output.put_line(v_text || ' ' || TO_CHAR(42));
+END;
+/
+</code></pre></section>
+    <section id="anim" data-nav="Animation"><h2>Animation</h2><div id="demo1"></div></section>
+    <section id="schema" data-nav="Schema"><h2>Schema</h2><div id="schemaPanel"></div></section>
+    <section id="ex" data-nav="Übungen"><h2>Übungen</h2><div class="exercises" id="exercises"></div></section>
+  </main>
+</div>
+<script src="assets/js/core/chapters.js"></script>
+<script>CHAPTERS[2].status = 'ready'; CHAPTERS[2].total = 7;</script>
+<script src="assets/js/core/progress.js"></script>
+<script src="assets/lab.js"></script>
+<script src="assets/js/editor/plsqlHighlighter.js"></script>
+<script src="assets/js/editor/codeBlock.js"></script>
+<script src="assets/js/editor/codeEditor.js"></script>
+<script src="assets/js/check/plsqlCheck.js"></script>
+<script src="assets/js/exercises/grading.js"></script>
+<script src="assets/js/anim/dragDrop.js"></script>
+<script src="assets/js/exercises/exercise.js"></script>
+<script src="assets/js/exercises/choiceQuiz.js"></script>
+<script src="assets/js/exercises/dragMatchExercise.js"></script>
+<script src="assets/js/exercises/gapExercise.js"></script>
+<script src="assets/js/exercises/orderLinesExercise.js"></script>
+<script src="assets/js/exercises/predictOutputExercise.js"></script>
+<script src="assets/js/exercises/findBugExercise.js"></script>
+<script src="assets/js/exercises/codeExercise.js"></script>
+<script src="assets/js/exercises/registry.js"></script>
+<script src="assets/js/data/schema.js"></script>
+<script src="assets/js/anim/schemaPanel.js"></script>
+<script src="assets/js/anim/sceneStepper.js"></script>
+<script src="assets/js/anim/views.js"></script>
+<script>
+PlsqlLab.initPage({ chapterId: '03' });
+CodeBlock.highlightAll();
+SchemaPanel.mount(document.getElementById('schemaPanel'));
+const LOOP = 'BEGIN\n    FOR i IN 1..3 LOOP\n        dbms_output.put_line(\'Runde \' || i);\n    END LOOP;\nEND;';
+PlsqlLab.mountStepper(document.getElementById('demo1'), [
+  { code: LOOP, highlight: [2], vars: { i: '1' }, changed: ['i'], output: [], caption: 'Die FOR-Schleife legt den Zähler <code>i</code> selbst an und startet mit 1.' },
+  { highlight: [3], vars: { i: '1' }, output: ['Runde 1'], caption: 'Der Rumpf gibt den aktuellen Wert aus.' },
+  { highlight: [2, 3], vars: { i: '2' }, changed: ['i'], output: ['Runde 1', 'Runde 2'], caption: 'Nächster Durchlauf: <code>i</code> ist jetzt 2.' },
+  { highlight: [4], vars: { i: '3' }, output: ['Runde 1', 'Runde 2', 'Runde 3'], caption: 'Nach <code>i = 3</code> endet die Schleife bei <code>END LOOP</code>.' },
+], 'ks-demo', 'FOR-Schleife Schritt für Schritt');
+
+ExerciseRegistry.mountAll(document.getElementById('exercises'), [
+  { id: 'ks-choice', type: 'choice', level: 'leicht', title: 'Pflichtteil', task: '<p>Welcher Teil eines PL/SQL-Blocks ist Pflicht?</p>', options: ['DECLARE', '<code>BEGIN … END;</code>', 'EXCEPTION'], correct: [1], explanation: '<p>Nur der Ausführungsteil ist Pflicht.</p>' },
+  { id: 'ks-match', type: 'match', level: 'leicht', title: 'Parametermodus', task: '<p>Ordne jedem Szenario den passenden Modus zu.</p>', categories: [{ id: 'in', label: 'IN' }, { id: 'out', label: 'OUT' }, { id: 'inout', label: 'IN OUT' }],
+    cards: [{ id: 'a', label: 'Fahrer-ID, die nur gelesen wird' }, { id: 'b', label: 'Ergebnis der Berechnung' }, { id: 'c', label: 'Zähler, der erhöht und zurückgegeben wird' }], solution: { a: 'in', b: 'out', c: 'inout' } },
+  { id: 'ks-gap', type: 'gap', level: 'mittel', title: 'Funktionskopf', task: '<p>Ergänze den Funktionskopf.</p>', hint: 'Eine Funktion liefert ihren Typ mit RETURN.',
+    code: 'CREATE OR REPLACE FUNCTION fn_name (p_f_id IN Fahrer.F_ID{{0}})\n{{1}} VARCHAR2 AS', accepted: [['%TYPE'], ['RETURN']], choices: [null, ['RETURN', 'RETURNS', 'OUT']] },
+  { id: 'ks-order', type: 'order', level: 'mittel', title: 'Block ordnen', task: '<p>Bringe die Zeilen in die richtige Reihenfolge.</p>',
+    lines: [{ id: '1', code: 'DECLARE' }, { id: '2', code: "    v_name VARCHAR2(30) := 'Norris';" }, { id: '3', code: 'BEGIN' }, { id: '4', code: '    dbms_output.put_line(v_name);' }, { id: '5', code: 'END;' }],
+    distractors: [{ id: 'x', code: 'SET SERVEROUTPUT ON;' }], solution: ['1', '2', '3', '4', '5'] },
+  { id: 'ks-output', type: 'output', level: 'leicht', title: 'Ausgabe', task: '<p>Was gibt der Block aus?</p>', code: "BEGIN\n    dbms_output.put_line('P1 ' || 'NOR');\n    dbms_output.put_line('P2 PIA');\nEND;", expected: 'P1 NOR\nP2 PIA' },
+  { id: 'ks-bug', type: 'bug', level: 'mittel', title: 'Fehler finden', task: '<p>Diese Prozedur lässt sich nicht kompilieren.</p>', code: 'CREATE OR REPLACE PROCEDURE pr_gruss\n    (p_name IN VARCHAR2(30)) AS\nBEGIN\n    dbms_output.put_line(\'Hallo \' || p_name);\nEND;',
+    bugLines: [2], kinds: ['Parameter mit Größenangabe', 'IN statt OUT', 'Fehlender Strichpunkt'], expectedKind: 'Parameter mit Größenangabe' },
+  { id: 'ks-code', type: 'code', level: 'schwer', title: 'fn_alter', task: '<p>Schreibe die Funktion <code>fn_alter(p_f_id)</code>, die das Alter eines Fahrers in Jahren liefert.</p>',
+    starter: 'CREATE OR REPLACE FUNCTION fn_alter (p_f_id IN Fahrer.F_ID%TYPE) RETURN NUMBER AS\nBEGIN\n    NULL;\nEND;\n/',
+    rules: { signature: { kind: 'function', name: 'fn_alter', params: [{ name: 'p_f_id', mode: 'in' }], returns: 'number' }, requires: [{ pattern: 'select .* into', label: 'SELECT … INTO', hint: 'Lies das Geburtsdatum mit SELECT … INTO.' }], forbids: [{ pattern: 'dbms_output', label: 'kein dbms_output', hint: 'Ergebnis mit RETURN liefern.' }], naming: true },
+    solution: 'CREATE OR REPLACE FUNCTION fn_alter (p_f_id IN Fahrer.F_ID%TYPE) RETURN NUMBER AS\n    v_geb Fahrer.F_Gebdatum%TYPE;\nBEGIN\n    SELECT f_gebdatum INTO v_geb FROM fahrer WHERE f_id = p_f_id;\n    RETURN TRUNC(MONTHS_BETWEEN(SYSDATE, v_geb) / 12);\nEND;\n/',
+    testCall: "BEGIN\n    dbms_output.put_line(fn_alter(1));\nEND;\n/" },
+]);
+PlsqlLab.refresh();
+</script>
+</body>
+</html>

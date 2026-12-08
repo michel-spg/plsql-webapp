@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('plsql-lab:theme');if(t==='light'||t==='dark')document.querySelector('meta[name="color-scheme"]').content=t}catch(e){}</script>
+<title>Procedures and Functions · PL/SQL-Labor</title>
+<meta name="description" content="Prozeduren und Funktionen in PL/SQL: Parameter IN, OUT, IN OUT, RETURN und Aufrufe – mit Animationen und Übungen zur Formel1DB.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Kapitelliste"></aside>
+  <main id="main">
+    <header class="hero">
+      <div class="eyebrow">DBI · PL/SQL · Kapitel 03</div>
+      <h1>Procedures and <em>Functions</em></h1>
+      <p class="lead">Ein anonymer Block ist nach dem Ausführen weg. Prozeduren und Funktionen bekommen einen Namen, werden in der Datenbank gespeichert und lassen sich mit Parametern immer wieder aufrufen.</p>
+    </header>
+
+    <!-- ============================== TEIL 1 ============================== -->
+    <section id="benannt" data-nav="Benannte Blöcke">
+      <h2 class="part"><span>Teil 1 · Verstehen</span> Benannte Blöcke</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Anonymer Block</h3>
+          <pre><code class="plsql">
+BEGIN
+    dbms_output.put_line('Hallo');
+END;
+/
+</code></pre>
+          <ul>
+            <li>hat keinen Namen, wird nicht gespeichert</li>
+            <li>wird bei <b>jeder</b> Ausführung neu kompiliert</li>
+            <li>keine Parameter</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Prozedur / Funktion</h3>
+          <pre><code class="plsql">
+CREATE OR REPLACE PROCEDURE pr_hallo AS
+BEGIN
+    dbms_output.put_line('Hallo');
+END;
+/
+</code></pre>
+          <ul>
+            <li>hat einen Namen und liegt in der Datenbank</li>
+            <li>wird <b>einmal</b> kompiliert, dann beliebig oft aufgerufen</li>
+            <li>kann Parameter haben</li>
+          </ul>
+        </div>
+      </div>
+      <p>Zu den benannten Blöcken gehören auch Trigger und Packages – die kommen später. Die Namenskonvention aus den Übungen: Prozeduren beginnen mit <code>pr_</code>, Funktionen mit <code>fn_</code>, Parameter mit <code>p_</code>.</p>
+    </section>
+
+    <section id="aufbau" data-nav="Aufbau einer Prozedur">
+      <h2>Aufbau einer Prozedur</h2>
+      <p>Die Prozedur <code>pr_fahrer_info</code> sucht zu einem Kürzel den Fahrer und gibt den Namen aus. Geh die Schritte mit <kbd>Weiter</kbd> oder den Pfeiltasten durch.</p>
+      <div id="demo-aufbau"></div>
+      <div class="note"><b>Syntax:</b> <code>CREATE [OR REPLACE] PROCEDURE name [(parameter {IN|OUT|IN OUT} typ, …)] {IS|AS} [Deklarationen] BEGIN … END;</code> – <code>IS</code> und <code>AS</code> sind gleichwertig.</div>
+    </section>
+
+    <section id="parameter" data-nav="IN, OUT, IN OUT">
+      <h2>Parameter: IN, OUT und IN OUT</h2>
+      <p>Der Modus sagt, in welche Richtung ein Wert fließt. Ohne Angabe gilt <code>IN</code>.</p>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th scope="col">Modus</th><th scope="col">Wert kommt hinein</th><th scope="col">in der Prozedur änderbar</th><th scope="col">Wert geht zurück</th></tr></thead>
+          <tbody>
+            <tr><td><code>IN</code></td><td>ja</td><td>nein</td><td>nein</td></tr>
+            <tr><td><code>OUT</code></td><td>nein (startet mit NULL)</td><td>ja</td><td>ja</td></tr>
+            <tr><td><code>IN OUT</code></td><td>ja</td><td>ja</td><td>ja</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="demo-modi"></div>
+    </section>
+
+    <section id="regeln" data-nav="Regeln für den Kopf">
+      <h2>Regeln für den Kopf</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3><span class="bad">✗</span> Größe beim Parametertyp</h3>
+          <pre><code class="plsql">
+CREATE OR REPLACE PROCEDURE pr_x (p_name IN VARCHAR2(30)) AS
+</code></pre>
+          <p><span class="ok">✓</span> <code>p_name IN VARCHAR2</code> oder besser <code>p_name IN Fahrer.F_Zuname%TYPE</code></p>
+        </div>
+        <div class="card">
+          <h3><span class="bad">✗</span> Leere Klammern</h3>
+          <pre><code class="plsql">
+CREATE OR REPLACE PROCEDURE pr_x() AS
+</code></pre>
+          <p><span class="ok">✓</span> Ohne Parameter fallen die Klammern ganz weg: <code>PROCEDURE pr_x AS</code></p>
+        </div>
+        <div class="card">
+          <h3>Leerer Rumpf braucht <code>NULL;</code></h3>
+          <pre><code class="plsql">
+CREATE OR REPLACE PROCEDURE pr_spaeter AS
+BEGIN
+    NULL;
+END;
+/
+</code></pre>
+          <p>Zwischen <code>BEGIN</code> und <code>END</code> muss mindestens eine Anweisung stehen.</p>
+        </div>
+        <div class="card">
+          <h3>Standardwerte mit <code>DEFAULT</code></h3>
+          <pre><code class="plsql">
+CREATE OR REPLACE PROCEDURE pr_gruss (
+    p_name IN VARCHAR2 DEFAULT 'World'
+) AS
+BEGIN
+    dbms_output.put_line('Hello ' || p_name);
+END;
+/
+</code></pre>
+          <p><code>pr_gruss('Lando')</code> → Hello Lando · <code>pr_gruss</code> → Hello World</p>
+        </div>
+      </div>
+      <div class="note"><b>Aufrufen:</b> in einem anonymen Block (<code>BEGIN pr_gruss('Lando'); END;</code>) oder im SQL Developer mit <code>EXEC pr_gruss('Lando')</code>. <b>Löschen:</b> <code>DROP PROCEDURE pr_gruss;</code></div>
+    </section>
+
+    <section id="funktionen" data-nav="Funktionen">
+      <h2>Funktionen</h2>
+      <p>Eine Funktion ist ein benannter Block, der <b>genau einen Wert</b> zurückgibt. Im Kopf steht <code>RETURN typ</code>, im Rumpf <code>RETURN ausdruck;</code>.</p>
+      <div id="demo-funktion"></div>
+      <div class="note warn">In SQL gibt es nicht alle PL/SQL-Datentypen (z. B. <code>BOOLEAN</code> erst ab Oracle 23). Eine Funktion, die in einem <code>SELECT</code> laufen soll, liefert deshalb <code>NUMBER</code>, <code>VARCHAR2</code> oder <code>DATE</code>.</div>
+    </section>
+
+    <section id="fehler" data-nav="Compile-Fehler">
+      <h2>Wenn das Kompilieren scheitert</h2>
+      <p>Oracle legt die Prozedur <b>trotzdem</b> an – aber mit dem Status <code>INVALID</code>. Ein Aufruf liefert dann <code>ORA-06575</code> bzw. <code>PLS-00905: Objekt ist ungültig</code>.</p>
+      <div class="grid2">
+        <div class="card">
+          <h3>Fehler ansehen</h3>
+          <ul>
+            <li><b>DataGrip/DBeaver:</b> Die Meldung steht im Ausgabe-Fenster nach dem Ausführen von <code>CREATE OR REPLACE</code>.</li>
+            <li><b>SQL*Plus / SQL Developer:</b> <code>SHOW ERRORS</code></li>
+            <li><b>Überall:</b> per SQL</li>
+          </ul>
+          <pre><code class="plsql">
+SELECT line, position, text
+FROM user_errors
+WHERE name = 'PR_FAHRER_INFO'
+ORDER BY sequence;
+</code></pre>
+        </div>
+        <div class="card">
+          <h3>Typische Meldungen</h3>
+          <ul>
+            <li><code>PLS-00103</code> – unerwartetes Symbol, oft ein fehlender Strichpunkt oder <code>VARCHAR2(30)</code> im Parameter</li>
+            <li><code>PLS-00363</code> – Zuweisung an einen <code>IN</code>-Parameter</li>
+            <li><code>PLS-00201</code> – Bezeichner unbekannt (Tippfehler, Tabelle fehlt)</li>
+            <li><code>ORA-06503</code> – Funktion endet ohne <code>RETURN</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="wahl" data-nav="Prozedur oder Funktion?">
+      <h2>Prozedur oder Funktion?</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Funktion, wenn …</h3>
+          <ul>
+            <li>genau <b>ein</b> Wert berechnet oder nachgeschlagen wird</li>
+            <li>der Wert in einem Ausdruck oder in <code>SELECT</code> gebraucht wird</li>
+            <li>nichts in der Datenbank geändert wird</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Prozedur, wenn …</h3>
+          <ul>
+            <li>eine <b>Aktion</b> ausgeführt wird (<code>INSERT</code>, <code>UPDATE</code>, Ausgabe)</li>
+            <li>mehrere Ergebnisse über <code>OUT</code>-Parameter zurückkommen</li>
+            <li>gar kein Ergebnis nötig ist</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="formel1db" data-nav="Formel1DB">
+      <h2>Formel1DB zum Nachschlagen</h2>
+      <div id="schema"></div>
+    </section>
+
+    <!-- ============================== TEIL 2 ============================== -->
+    <section id="ueben" data-nav="Teil 2 · Üben">
+      <h2 class="part"><span>Teil 2 · Üben</span> Aufgaben</h2>
+      <p>Von leicht nach schwer. <b>Prüfen</b> sagt dir sofort, ob es stimmt. Bei den Code-Aufgaben prüft der Browser den Aufbau – ob der Code wirklich läuft, siehst du erst in Oracle mit dem Testaufruf.</p>
+      <div class="exercises" id="exercises"></div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/core/chapters.js"></script>
+<script src="assets/js/core/progress.js"></script>
+<script src="assets/lab.js"></script>
+<script src="assets/js/editor/plsqlHighlighter.js"></script>
+<script src="assets/js/editor/codeBlock.js"></script>
+<script src="assets/js/editor/codeEditor.js"></script>
+<script src="assets/js/check/plsqlCheck.js"></script>
+<script src="assets/js/exercises/grading.js"></script>
+<script src="assets/js/anim/dragDrop.js"></script>
+<script src="assets/js/exercises/exercise.js"></script>
+<script src="assets/js/exercises/choiceQuiz.js"></script>
+<script src="assets/js/exercises/dragMatchExercise.js"></script>
+<script src="assets/js/exercises/gapExercise.js"></script>
+<script src="assets/js/exercises/orderLinesExercise.js"></script>
+<script src="assets/js/exercises/predictOutputExercise.js"></script>
+<script src="assets/js/exercises/findBugExercise.js"></script>
+<script src="assets/js/exercises/codeExercise.js"></script>
+<script src="assets/js/exercises/registry.js"></script>
+<script src="assets/js/data/schema.js"></script>
+<script src="assets/js/anim/schemaPanel.js"></script>
+<script src="assets/js/anim/sceneStepper.js"></script>
+<script src="assets/js/anim/views.js"></script>
+<script src="assets/js/chapters/03-prozeduren-funktionen/demos.js"></script>
+<script src="assets/js/chapters/03-prozeduren-funktionen/exercises.js"></script>
+<script src="assets/js/chapters/03-prozeduren-funktionen/page.js"></script>
+</body>
+</html>

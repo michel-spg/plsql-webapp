@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('plsql-lab:theme');if(t==='light'||t==='dark')document.querySelector('meta[name="color-scheme"]').content=t}catch(e){}</script>
+<title>PL/SQL-Labor</title>
+<meta name="description" content="PL/SQL lernen und üben ohne Datenbank: Einführung, Zuweisung, Prozeduren und Funktionen, Kontrollstrukturen – mit der Formel1DB.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<main class="hub" id="main">
+  <header class="hero">
+    <div class="eyebrow">DBI · PL/SQL · 4xHIF</div>
+    <h1>PL/SQL <em>verstehen</em> und üben.</h1>
+    <p class="lead">Jedes Kapitel gehört zu einem Foliensatz: Zuerst erklären Animationen und Demos den Stoff, dann übst du mit kurzen Aufgaben, die dein Browser sofort prüft. Alle Beispiele verwenden die Formel1DB – eine Datenbank brauchst du dafür nicht.</p>
+  </header>
+
+  <section aria-labelledby="chaptersTitle" style="display:grid;gap:16px">
+    <h2 id="chaptersTitle" class="visually-hidden">Kapitel</h2>
+    <div class="total"><strong id="totalText">0 von 0 erledigt</strong><div class="bar"><i id="totalBar"></i></div><button class="btn ghost" id="resetBtn" type="button">Fortschritt zurücksetzen</button></div>
+    <div class="chapters" id="chapters"></div>
+  </section>
+
+  <div class="note">Der Fortschritt wird nur in diesem Browser gespeichert. Die Übungsaufgaben zur Formel1DB bekommst du gesondert – hier trainierst du die Grundlagen dafür.</div>
+</main>
+
+<script src="assets/js/core/chapters.js"></script>
+<script src="assets/js/core/progress.js"></script>
+<script src="assets/lab.js"></script>
+<script>
+(() => {
+  const { $, esc, CHAPTERS, progress } = PlsqlLab;
+  PlsqlLab.initPage();
+  function render() {
+    let done = 0, all = 0;
+    $('#chapters').innerHTML = CHAPTERS.map((c) => {
+      const ready = c.status === 'ready';
+      const d = Math.min(progress.count(c.id), c.total);
+      if (ready) { done += d; all += c.total; }
+      const state = !ready ? 'demnächst' : d === 0 ? 'noch nicht begonnen' : d >= c.total ? 'erledigt ✓' : `${d} von ${c.total} erledigt`;
+      const inner = `<span class="num">Kapitel ${c.id}</span><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p><span class="state">${state}</span>`;
+      return ready ? `<a class="chapter" href="${c.file}">${inner}</a>` : `<div class="chapter soon">${inner}</div>`;
+    }).join('');
+    $('#totalText').textContent = `${done} von ${all} erledigt`;
+    $('#totalBar').style.width = (all ? (done / all) * 100 : 0) + '%';
+  }
+  $('#resetBtn').addEventListener('click', () => {
+    if (!confirm('Den gesamten Fortschritt in diesem Browser löschen?')) return;
+    progress.reset();
+    try { PlsqlLab.storage?.removeItem('plsql-lab:code'); } catch {}
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

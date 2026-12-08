@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('plsql-lab:theme');if(t==='light'||t==='dark')document.querySelector('meta[name="color-scheme"]').content=t}catch(e){}</script>
+<title>Shell-Check · PL/SQL-Labor</title>
+<base href="../">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Kapitelliste"></aside>
+  <main id="main">
+    <header class="hero"><div class="eyebrow">Dev · Shell</div><h1>Shell-<em>Check</em></h1><p class="lead">Testseite für Topbar, Rail, Drawer, Scrollspy und Theme.</p></header>
+    <section id="a" data-nav="Abschnitt A"><h2>Abschnitt A</h2><p style="height:900px">Lang.</p><pre><code>SELECT f_vorname || ' ' || f_zuname INTO v_name FROM fahrer WHERE f_kuerzel = 'NOR' AND f_id = p_f_id AND sehr_lange_zeile_ohne_umbruch_damit_horizontal_gescrollt_werden_muss = 1;</code></pre></section>
+    <section id="b" data-nav="Abschnitt B"><h2>Abschnitt B</h2><p style="height:900px">Lang.</p></section>
+    <section id="c" data-nav="Abschnitt C"><h2>Abschnitt C</h2><p style="height:900px">Lang.</p></section>
+  </main>
+</div>
+<script src="assets/js/core/chapters.js"></script>
+<script>CHAPTERS[2].status = 'ready'; CHAPTERS[2].total = 4;</script>
+<script src="assets/js/core/progress.js"></script>
+<script src="assets/lab.js"></script>
+<script>PlsqlLab.initPage({ chapterId: '03' });</script>
+</body>
+</html>

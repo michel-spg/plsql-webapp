@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('plsql-lab:theme');if(t==='light'||t==='dark')document.querySelector('meta[name="color-scheme"]').content=t}catch(e){}</script>
+<title>Control Statements · PL/SQL-Labor</title>
+<meta name="description" content="Kontrollstrukturen in PL/SQL: IF, CASE, FOR, WHILE, LOOP, EXIT und CONTINUE – mit Animationen und Übungen zur Formel1DB.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Kapitelliste"></aside>
+  <main id="main">
+    <header class="hero">
+      <div class="eyebrow">DBI · PL/SQL · Kapitel 04</div>
+      <h1>Control <em>Statements</em></h1>
+      <p class="lead">Mit Bedingungen entscheidet dein Programm, <b>welcher</b> Code läuft, mit Schleifen, <b>wie oft</b> er läuft.</p>
+    </header>
+
+    <!-- ============================== TEIL 1 ============================== -->
+    <section id="ueberblick" data-nav="Überblick">
+      <h2 class="part"><span>Teil 1 · Verstehen</span> Überblick</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Bedingungen</h3>
+          <ul>
+            <li><code>IF … THEN … ELSIF … ELSE … END IF;</code></li>
+            <li><code>CASE</code> mit Selektor</li>
+            <li><code>CASE</code> mit Bedingungen</li>
+            <li><code>GOTO</code> – gibt es, wird aber nicht verwendet</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Schleifen</h3>
+          <ul>
+            <li><code>FOR zaehler IN [REVERSE] von..bis LOOP … END LOOP;</code></li>
+            <li><code>WHILE bedingung LOOP … END LOOP;</code></li>
+            <li><code>LOOP … EXIT WHEN bedingung; … END LOOP;</code></li>
+            <li>Steuerung mit <code>EXIT</code> und <code>CONTINUE</code></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="if" data-nav="IF und ELSIF">
+      <h2>IF, ELSIF und ELSE</h2>
+      <div class="note"><b>Syntax:</b> <code>IF bedingung THEN anweisungen; [ELSIF bedingung THEN anweisungen;] … [ELSE anweisungen;] END IF;</code> – beliebig viele <code>ELSIF</code>, <code>ELSE</code> ist optional.</div>
+      <div id="demo-if"></div>
+      <p>IFs lassen sich verschachteln – jedes braucht sein eigenes <code>END IF;</code>:</p>
+      <pre><code class="plsql">
+DECLARE
+    v_wetter  VARCHAR2(10) := 'trocken';
+    v_reifen  VARCHAR2(10) := 'Soft';
+BEGIN
+    IF v_wetter = 'trocken' THEN
+        IF v_reifen = 'Soft' THEN
+            dbms_output.put_line('Angriff!');
+        ELSE
+            dbms_output.put_line('Reifen schonen');
+        END IF;
+    END IF;
+END;
+/
+</code></pre>
+    </section>
+
+    <section id="case" data-nav="CASE">
+      <h2>CASE</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Mit Selektor</h3>
+          <pre><code class="plsql">
+CASE selektor
+    WHEN wert1 THEN anweisungen;
+    WHEN wert2 THEN anweisungen;
+    ELSE anweisungen;
+END CASE;
+</code></pre>
+          <p>Vergleicht <b>einen</b> Ausdruck mit festen Werten. Der Wert darf auch ein Ausdruck sein, z. B. <code>v_runden * 2</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Mit Bedingungen</h3>
+          <pre><code class="plsql">
+CASE
+    WHEN bedingung1 THEN anweisungen;
+    WHEN bedingung2 THEN anweisungen;
+    ELSE anweisungen;
+END CASE;
+</code></pre>
+          <p>Jedes <code>WHEN</code> prüft eine eigene Bedingung – gut für Bereiche wie „unter 2500 ms“.</p>
+        </div>
+      </div>
+      <div id="demo-case"></div>
+    </section>
+
+    <section id="schleifen" data-nav="Schleifen">
+      <h2>FOR, WHILE und LOOP</h2>
+      <div id="demo-loops"></div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th scope="col">Schleife</th><th scope="col">wann verwenden</th><th scope="col">Zähler</th></tr></thead>
+          <tbody>
+            <tr><td><code>FOR</code></td><td>Anzahl der Durchläufe steht vorher fest</td><td>automatisch deklariert und erhöht</td></tr>
+            <tr><td><code>WHILE</code></td><td>Bedingung muss <b>vor</b> dem Durchlauf geprüft werden</td><td>selbst deklarieren und erhöhen</td></tr>
+            <tr><td><code>LOOP</code></td><td>möglichst vermeiden – lieber FOR oder WHILE</td><td>selbst, Ende nur mit <code>EXIT</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="steuerung" data-nav="EXIT, CONTINUE, Labels">
+      <h2>EXIT, CONTINUE und Labels</h2>
+      <ul>
+        <li><code>EXIT;</code> / <code>EXIT WHEN bedingung;</code> – verlässt die Schleife sofort, weiter nach <code>END LOOP</code>.</li>
+        <li><code>CONTINUE;</code> / <code>CONTINUE WHEN bedingung;</code> – springt sofort zum nächsten Durchlauf.</li>
+        <li><code>&lt;&lt;name&gt;&gt;</code> vor einer Schleife benennt sie: <code>EXIT name;</code> verlässt auch äußere Schleifen.</li>
+      </ul>
+      <div id="demo-exit"></div>
+      <div class="note warn"><b>GOTO</b> springt zu einem Label (<code>GOTO mein_label;</code> … <code>&lt;&lt;mein_label&gt;&gt;</code>). Der Ablauf wird dadurch schwer nachvollziehbar – in den Übungen wird es nicht verwendet.</div>
+    </section>
+
+    <section id="formel1db" data-nav="Formel1DB">
+      <h2>Formel1DB zum Nachschlagen</h2>
+      <div id="schema"></div>
+    </section>
+
+    <!-- ============================== TEIL 2 ============================== -->
+    <section id="ueben" data-nav="Teil 2 · Üben">
+      <h2 class="part"><span>Teil 2 · Üben</span> Aufgaben</h2>
+      <p>Von leicht nach schwer. <b>Prüfen</b> sagt dir sofort, ob es stimmt. Bei den Code-Aufgaben prüft der Browser den Aufbau – ob der Code wirklich läuft, siehst du erst in Oracle mit dem Testaufruf.</p>
+      <div class="exercises" id="exercises"></div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/core/chapters.js"></script>
+<script src="assets/js/core/progress.js"></script>
+<script src="assets/lab.js"></script>
+<script src="assets/js/editor/plsqlHighlighter.js"></script>
+<script src="assets/js/editor/codeBlock.js"></script>
+<script src="assets/js/editor/codeEditor.js"></script>
+<script src="assets/js/check/plsqlCheck.js"></script>
+<script src="assets/js/exercises/grading.js"></script>
+<script src="assets/js/anim/dragDrop.js"></script>
+<script src="assets/js/exercises/exercise.js"></script>
+<script src="assets/js/exercises/choiceQuiz.js"></script>
+<script src="assets/js/exercises/dragMatchExercise.js"></script>
+<script src="assets/js/exercises/gapExercise.js"></script>
+<script src="assets/js/exercises/orderLinesExercise.js"></script>
+<script src="assets/js/exercises/predictOutputExercise.js"></script>
+<script src="assets/js/exercises/findBugExercise.js"></script>
+<script src="assets/js/exercises/codeExercise.js"></script>
+<script src="assets/js/exercises/registry.js"></script>
+<script src="assets/js/data/schema.js"></script>
+<script src="assets/js/anim/schemaPanel.js"></script>
+<script src="assets/js/anim/sceneStepper.js"></script>
+<script src="assets/js/anim/views.js"></script>
+<script src="assets/js/chapters/04-kontrollstrukturen/demos.js"></script>
+<script src="assets/js/chapters/04-kontrollstrukturen/exercises.js"></script>
+<script src="assets/js/chapters/04-kontrollstrukturen/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('plsql-lab:theme');if(t==='light'||t==='dark')document.querySelector('meta[name="color-scheme"]').content=t}catch(e){}</script>
+<title>Einführung in PL/SQL · PL/SQL-Labor</title>
+<meta name="description" content="Einführung in PL/SQL: Blöcke, Variablen, Datentypen und dbms_output – mit Animationen und Übungen zur Formel1DB.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Kapitelliste"></aside>
+  <main id="main">
+    <header class="hero">
+      <div class="eyebrow">DBI · PL/SQL · Kapitel 01</div>
+      <h1>Einführung in <em>PL/SQL</em></h1>
+      <p class="lead">SQL fragt Daten ab. PL/SQL ergänzt SQL um Variablen, Bedingungen und Schleifen – so programmierst du direkt in der Oracle-Datenbank.</p>
+    </header>
+
+    <!-- ============================== TEIL 1 ============================== -->
+    <section id="was" data-nav="Was ist PL/SQL?">
+      <h2 class="part"><span>Teil 1 · Verstehen</span> Was ist PL/SQL?</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>SQL – <i>Structured Query Language</i></h3>
+          <p>Beschreibt, <b>welche</b> Daten du willst. Eine Anweisung, ein Ergebnis.</p>
+          <pre><code class="plsql">
+SELECT f_vorname, f_zuname FROM fahrer WHERE f_kuerzel = 'NOR';
+</code></pre>
+        </div>
+        <div class="card">
+          <h3>PL – <i>Procedural Language</i></h3>
+          <p>Beschreibt, <b>wie</b> etwas Schritt für Schritt abläuft: mit Variablen, Bedingungen, Schleifen und Fehlerbehandlung. SQL-Anweisungen stehen mitten im Programm.</p>
+        </div>
+      </div>
+      <ul>
+        <li><b>Prozedural</b> heißt: Ein Algorithmus wird in überschaubare Teile zerlegt – Prozeduren und Funktionen mit einer festen Schnittstelle. Anders als in der objektorientierten Programmierung werden Daten und Funktionen nicht zu Objekten zusammengefasst.</li>
+        <li>PL/SQL gibt es seit 1991, nur für Oracle. Ähnliche Sprachen: <b>T-SQL</b> (Microsoft SQL Server), <b>PL/pgSQL</b> (PostgreSQL).</li>
+        <li>PL/SQL unterscheidet <b>nicht</b> zwischen Groß- und Kleinschreibung. Die SQL-Anweisungen im Code werden schon beim Kompilieren geprüft.</li>
+      </ul>
+    </section>
+
+    <section id="programme" data-nav="Arten von Programmen">
+      <h2>Arten von PL/SQL-Programmen</h2>
+      <p>Tippe auf einen Kasten, um mehr zu erfahren.</p>
+      <div class="ptree" id="ptree">
+        <button type="button" class="pnode root" data-info="root" aria-pressed="false">PL/SQL-Programme</button>
+        <div class="pbranch">
+          <div class="pcol"><button type="button" class="pnode" data-info="anon" aria-pressed="false">Anonyme Blöcke</button></div>
+          <div class="pcol"><button type="button" class="pnode" data-info="named" aria-pressed="false">Benannte Blöcke</button>
+            <div class="pleaves">
+              <button type="button" class="pnode leaf" data-info="proc" aria-pressed="false">Prozeduren</button>
+              <button type="button" class="pnode leaf" data-info="func" aria-pressed="false">Funktionen</button>
+              <button type="button" class="pnode leaf" data-info="trig" aria-pressed="false">Trigger</button>
+              <button type="button" class="pnode leaf" data-info="pack" aria-pressed="false">Packages</button>
+            </div>
+          </div>
+        </div>
+        <p class="pinfo note" id="pinfo" aria-live="polite">Wähle einen Kasten.</p>
+      </div>
+    </section>
+
+    <section id="block" data-nav="Aufbau eines Blocks">
+      <h2>Aufbau eines Blocks</h2>
+      <pre><code class="plsql">
+DECLARE     -- optional
+    -- Deklarationsteil: Variablen, Konstanten, Cursor
+BEGIN       -- Pflicht
+    -- Ausführungsteil: der eigentliche Programmcode
+EXCEPTION   -- optional
+    -- Fehlerbehandlung
+END;
+/
+</code></pre>
+      <div id="demo-block"></div>
+      <div class="note">Kommentare: <code>-- bis zum Zeilenende</code> oder <code>/* über mehrere Zeilen */</code>. Der Zuweisungsoperator ist <code>:=</code>, jede Anweisung endet mit <code>;</code>.</div>
+    </section>
+
+    <section id="variablen" data-nav="Variablen und Datentypen">
+      <h2>Variablen und Datentypen</h2>
+      <p>Variablen, Konstanten und Cursor werden im Deklarationsteil angelegt. Jede Variable hat einen Namen, einen Datentyp und einen veränderlichen Inhalt.</p>
+      <div class="note"><b>Syntax:</b> <code>name [CONSTANT] datentyp [NOT NULL] [:= | DEFAULT startwert];</code><br>
+        <code>CONSTANT</code> – Wert kann nicht mehr geändert werden · <code>NOT NULL</code> – darf nicht leer sein · beide brauchen einen Startwert.</div>
+      <pre><code class="plsql">
+DECLARE
+    k_pi       CONSTANT NUMBER := 3.14159;
+    v_runden   INTEGER NOT NULL := 78;
+    v_strecke  VARCHAR2(40) DEFAULT 'Monaco';
+    v_kuerzel  CHAR(3) := 'NOR';
+    v_datum    DATE := DATE '2024-05-26';
+    v_gefahren BOOLEAN := TRUE;
+BEGIN
+    NULL;
+END;
+/
+</code></pre>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th scope="col">Gruppe</th><th scope="col">Typ</th><th scope="col">Bedeutung</th></tr></thead>
+          <tbody>
+            <tr><td>Zahlen</td><td><code>NUMBER</code></td><td>Zahl mit oder ohne Nachkommastellen</td></tr>
+            <tr><td></td><td><code>DECIMAL</code></td><td>Fixkommazahl</td></tr>
+            <tr><td></td><td><code>INTEGER</code></td><td>ganze Zahl</td></tr>
+            <tr><td>Zeichen</td><td><code>CHAR(n)</code></td><td>feste Länge, wird mit Leerzeichen aufgefüllt</td></tr>
+            <tr><td></td><td><code>VARCHAR2(n)</code></td><td>variable Länge</td></tr>
+            <tr><td></td><td><code>NVARCHAR2(n)</code></td><td>variable Länge, Unicode (ü, ä, ß …)</td></tr>
+            <tr><td>Datum</td><td><code>DATE</code></td><td>Datum mit Uhrzeit</td></tr>
+            <tr><td>Wahrheitswert</td><td><code>BOOLEAN</code></td><td><code>TRUE</code>, <code>FALSE</code> oder <code>NULL</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Namenskonvention wie in den Übungen: <code>v_</code> für Variablen, <code>k_</code> für Konstanten.</p>
+    </section>
+
+    <section id="ausgabe" data-nav="Ausgabe mit dbms_output">
+      <h2>Ausgabe mit <code>dbms_output</code></h2>
+      <p><code>dbms_output</code> ist ein vordefiniertes Package. Es schreibt in einen Puffer, den das Tool nach dem Block ausliest – gedacht für die Entwicklung, nicht für Programme, die Daten an eine App liefern.</p>
+      <div class="table-wrap">
+        <table class="data">
+          <tbody>
+            <tr><td><code>dbms_output.put_line(text);</code></td><td>Ausgabe mit Zeilenumbruch</td></tr>
+            <tr><td><code>dbms_output.put(text);</code></td><td>Ausgabe ohne Zeilenumbruch</td></tr>
+            <tr><td><code>dbms_output.new_line;</code></td><td>Zeilenumbruch</td></tr>
+            <tr><td><code>dbms_output.enable(bytes);</code></td><td>maximale Puffergröße</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="demo-ausgabe"></div>
+    </section>
+
+    <section id="werkzeug" data-nav="Im Tool ausführen">
+      <h2>Im Tool ausführen</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3>Ausgabe einschalten</h3>
+          <ul>
+            <li><b>DataGrip:</b> Services-Fenster, Output der Session: „Enable DBMS_OUTPUT“</li>
+            <li><b>DBeaver:</b> SQL-Editor: „Show server output“</li>
+            <li><b>SQL*Plus / SQL Developer:</b> <code>SET SERVEROUTPUT ON</code> – in DataGrip/DBeaver wird das <b>nicht</b> verwendet.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Der Schrägstrich <code>/</code></h3>
+          <p>Ein Block enthält viele <code>;</code>. Erst der <code>/</code> in einer eigenen Zeile zeigt dem Tool, wo der Block endet – nötig, wenn mehrere Blöcke oder ein ganzes Skript auf einmal laufen. Innerhalb eines Blocks keine Leerzeilen.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== TEIL 2 ============================== -->
+    <section id="ueben" data-nav="Teil 2 · Üben">
+      <h2 class="part"><span>Teil 2 · Üben</span> Aufgaben</h2>
+      <p>Von leicht nach schwer. <b>Prüfen</b> sagt dir sofort, ob es stimmt. Bei der Code-Aufgabe prüft der Browser den Aufbau – ob der Code wirklich läuft, siehst du erst in Oracle.</p>
+      <div class="exercises" id="exercises"></div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/core/chapters.js"></script>
+<script src="assets/js/core/progress.js"></script>
+<script src="assets/lab.js"></script>
+<script src="assets/js/editor/plsqlHighlighter.js"></script>
+<script src="assets/js/editor/codeBlock.js"></script>
+<script src="assets/js/editor/codeEditor.js"></script>
+<script src="assets/js/check/plsqlCheck.js"></script>
+<script src="assets/js/exercises/grading.js"></script>
+<script src="assets/js/anim/dragDrop.js"></script>
+<script src="assets/js/exercises/exercise.js"></script>
+<script src="assets/js/exercises/choiceQuiz.js"></script>
+<script src="assets/js/exercises/dragMatchExercise.js"></script>
+<script src="assets/js/exercises/gapExercise.js"></script>
+<script src="assets/js/exercises/orderLinesExercise.js"></script>
+<script src="assets/js/exercises/predictOutputExercise.js"></script>
+<script src="assets/js/exercises/findBugExercise.js"></script>
+<script src="assets/js/exercises/codeExercise.js"></script>
+<script src="assets/js/exercises/registry.js"></script>
+<script src="assets/js/data/schema.js"></script>
+<script src="assets/js/anim/schemaPanel.js"></script>
+<script src="assets/js/anim/sceneStepper.js"></script>
+<script src="assets/js/anim/views.js"></script>
+<script src="assets/js/chapters/01-einfuehrung/demos.js"></script>
+<script src="assets/js/chapters/01-einfuehrung/exercises.js"></script>
+<script src="assets/js/chapters/01-einfuehrung/page.js"></script>
+</body>
+</html>

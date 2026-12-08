@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem('plsql-lab:theme');if(t==='light'||t==='dark')document.querySelector('meta[name="color-scheme"]').content=t}catch(e){}</script>
+<title>Zuweisung von SQL-Ergebnissen · PL/SQL-Labor</title>
+<meta name="description" content="SELECT … INTO, %TYPE, verschachtelte Blöcke und Namensauflösung in PL/SQL – mit Animationen und Übungen zur Formel1DB.">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/lab.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<div class="shell">
+  <aside class="rail" id="rail" aria-label="Kapitelliste"></aside>
+  <main id="main">
+    <header class="hero">
+      <div class="eyebrow">DBI · PL/SQL · Kapitel 02</div>
+      <h1>Zuweisung von <em>SQL-Ergebnissen</em></h1>
+      <p class="lead">PL/SQL wird erst nützlich, wenn es mit den Daten arbeitet: Ergebnisse einer Abfrage landen mit <code>SELECT … INTO</code> in Variablen, und Variablen steuern <code>UPDATE</code>, <code>INSERT</code> und <code>DELETE</code>.</p>
+    </header>
+
+    <!-- ============================== TEIL 1 ============================== -->
+    <section id="operatoren" data-nav="Operatoren">
+      <h2 class="part"><span>Teil 1 · Verstehen</span> Operatoren</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th scope="col">Art</th><th scope="col">Operatoren</th></tr></thead>
+          <tbody>
+            <tr><td>Vergleich</td><td><code>=</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code> <code>&lt;&gt;</code></td></tr>
+            <tr><td>Logisch</td><td><code>AND</code> <code>OR</code> <code>NOT</code></td></tr>
+            <tr><td>Rechnen</td><td><code>+</code> <code>-</code> <code>*</code> <code>/</code> · <code>**</code> Potenz (<code>2**3</code> = 8) · <code>SQRT(a)</code> Wurzel</td></tr>
+            <tr><td>Text</td><td><code>||</code> verbindet Zeichenketten</td></tr>
+            <tr><td>Zuweisung</td><td><code>:=</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Für „ungleich“ gibt es auch <code>!=</code>, <code>~=</code> und <code>^=</code> – verwende <code>&lt;&gt;</code>, das kennt jeder.</p>
+    </section>
+
+    <section id="scope" data-nav="Verschachtelte Blöcke">
+      <h2>Verschachtelte Blöcke und Scope</h2>
+      <p>Ein innerer Block sieht die Variablen des äußeren. Deklariert er eine Variable mit demselben Namen, gilt in ihm die lokale.</p>
+      <div id="demo-scope"></div>
+    </section>
+
+    <section id="sql" data-nav="SQL in PL/SQL">
+      <h2>Welches SQL geht in PL/SQL?</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3><span class="ok">✓</span> SELECT und DML</h3>
+          <p><code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code> und <code>DELETE</code> stehen direkt im Code. Sie werden beim Kompilieren geprüft, die Ergebnisse kannst du weiterverarbeiten.</p>
+        </div>
+        <div class="card">
+          <h3><span class="bad">✗</span> DDL</h3>
+          <p><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code> lassen sich nicht vorkompilieren und sind direkt in PL/SQL nicht erlaubt.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="into" data-nav="SELECT … INTO">
+      <h2>SELECT … INTO</h2>
+      <div class="note"><b>Syntax:</b> <code>SELECT spalte [, spalte …] INTO variable [, variable …] FROM tabelle [WHERE bedingung];</code></div>
+      <ul>
+        <li>Mehrere Variablen in einem Schritt füllen – Anzahl und Reihenfolge wie die Spalten.</li>
+        <li>Variablen dürfen auch im SQL-Teil stehen, z. B. in der <code>WHERE</code>-Bedingung.</li>
+        <li>Die Abfrage muss <b>genau eine Zeile</b> liefern.</li>
+        <li><code>tabelle.spalte%TYPE</code> bindet den Datentyp einer Variablen an eine Spalte.</li>
+      </ul>
+      <div id="demo-into"></div>
+    </section>
+
+    <section id="zeilen" data-nav="Genau eine Zeile">
+      <h2>Genau eine Zeile – sonst Fehler</h2>
+      <div id="demo-zeilen"></div>
+    </section>
+
+    <section id="dml" data-nav="DML mit Variablen">
+      <h2>DML mit Variablen</h2>
+      <p>Variablen funktionieren in <code>UPDATE</code>, <code>INSERT</code> und <code>DELETE</code> genauso wie in einer Abfrage. Zum Ausprobieren endet der Block mit <code>ROLLBACK</code> – dann bleiben die Daten unverändert.</p>
+      <pre><code class="plsql">
+DECLARE
+    v_kuerzel Fahrer.F_Kuerzel%TYPE := 'NOR';
+    v_neu     Fahrer.F_Nummer%TYPE := 1;
+BEGIN
+    UPDATE fahrer
+    SET f_nummer = v_neu
+    WHERE f_kuerzel = v_kuerzel;
+    dbms_output.put_line('Startnummer geändert');
+    ROLLBACK;
+END;
+/
+</code></pre>
+    </section>
+
+    <section id="aufloesung" data-nav="Spalte oder Variable?">
+      <h2>Spalte oder Variable?</h2>
+      <p>Heißt eine Variable wie eine Spalte, löst Oracle im SQL-Teil in dieser Reihenfolge auf: <b>Spalte → Variable → Tabelle</b>.</p>
+      <div id="demo-aufloesung"></div>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th scope="col">Präfix</th><th scope="col">Bedeutung</th><th scope="col">Beispiel</th></tr></thead>
+          <tbody>
+            <tr><td><code>v_</code></td><td>lokale Variable</td><td><code>v_fahrername</code></td></tr>
+            <tr><td><code>g_</code></td><td>globale Variable (Package)</td><td><code>g_saison</code></td></tr>
+            <tr><td><code>k_</code></td><td>Konstante</td><td><code>k_pi</code></td></tr>
+            <tr><td><code>c_</code></td><td>Cursor</td><td><code>c_teams</code></td></tr>
+            <tr><td><code>p_</code></td><td>Parameter (Kapitel 03)</td><td><code>p_f_id</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="formel1db" data-nav="Formel1DB">
+      <h2>Formel1DB zum Nachschlagen</h2>
+      <div id="schema"></div>
+    </section>
+
+    <!-- ============================== TEIL 2 ============================== -->
+    <section id="ueben" data-nav="Teil 2 · Üben">
+      <h2 class="part"><span>Teil 2 · Üben</span> Aufgaben</h2>
+      <p>Von leicht nach schwer. <b>Prüfen</b> sagt dir sofort, ob es stimmt. Bei der Code-Aufgabe prüft der Browser den Aufbau – ob der Code wirklich läuft, siehst du erst in Oracle.</p>
+      <div class="exercises" id="exercises"></div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/js/core/chapters.js"></script>
+<script src="assets/js/core/progress.js"></script>
+<script src="assets/lab.js"></script>
+<script src="assets/js/editor/plsqlHighlighter.js"></script>
+<script src="assets/js/editor/codeBlock.js"></script>
+<script src="assets/js/editor/codeEditor.js"></script>
+<script src="assets/js/check/plsqlCheck.js"></script>
+<script src="assets/js/exercises/grading.js"></script>
+<script src="assets/js/anim/dragDrop.js"></script>
+<script src="assets/js/exercises/exercise.js"></script>
+<script src="assets/js/exercises/choiceQuiz.js"></script>
+<script src="assets/js/exercises/dragMatchExercise.js"></script>
+<script src="assets/js/exercises/gapExercise.js"></script>
+<script src="assets/js/exercises/orderLinesExercise.js"></script>
+<script src="assets/js/exercises/predictOutputExercise.js"></script>
+<script src="assets/js/exercises/findBugExercise.js"></script>
+<script src="assets/js/exercises/codeExercise.js"></script>
+<script src="assets/js/exercises/registry.js"></script>
+<script src="assets/js/data/schema.js"></script>
+<script src="assets/js/anim/schemaPanel.js"></script>
+<script src="assets/js/anim/sceneStepper.js"></script>
+<script src="assets/js/anim/views.js"></script>
+<script src="assets/js/chapters/02-zuweisung/demos.js"></script>
+<script src="assets/js/chapters/02-zuweisung/exercises.js"></script>
+<script src="assets/js/chapters/02-zuweisung/page.js"></script>
+</body>
+</html>
