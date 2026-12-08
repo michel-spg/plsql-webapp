@@ -28,6 +28,7 @@
 
   const ICON_SUN = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>';
   const ICON_MOON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg>';
+  const ICON_RAIL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><line x1="6" y1="2.5" x2="6" y2="13.5"/><rect class="pane" x="2.2" y="3.2" width="3.2" height="9.6" fill="currentColor" stroke="none"/></svg>';
   const ICON_MENU = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>';
   const ICON_CLOSE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
 
@@ -39,6 +40,7 @@
     const h = document.createElement('header');
     h.className = 'topbar';
     h.innerHTML = `<div class="topbar-in">
+      ${chapter ? `<button class="icon-btn" id="railToggle" type="button" aria-controls="rail" aria-expanded="true" aria-label="Kapitelliste ausblenden" title="Kapitelliste ausblenden">${ICON_RAIL}</button>` : ''}
       ${chapter ? `<button class="icon-btn" id="drawerOpen" type="button" aria-label="Kapitelliste öffnen" aria-expanded="false" aria-controls="drawer">${ICON_MENU}</button>` : ''}
       <a class="home" href="index.html"><img src="assets/img/logo.svg" alt=""><span>PL/SQL-Labor</span></a>
       <span class="where">${chapter ? `${chapter.id} · ${esc(chapter.short)}` : 'DBI · 4xHIF'}</span>
@@ -85,6 +87,27 @@
       const items = $$(`#${CSS.escape(a.dataset.sec)} [data-item]`).map((el) => el.dataset.item);
       a.classList.toggle('done', items.length > 0 && items.every((id) => p.done.includes(id)));
     });
+  }
+
+  /* ---------- desktop: hide/show the sidebar, remembered in localStorage ---------- */
+  const RAIL_KEY = 'plsql-lab:rail';
+  function railToggle() {
+    const btn = $('#railToggle');
+    const root = document.documentElement;
+    const sync = () => {
+      const hidden = root.classList.contains('rail-hidden');
+      const label = hidden ? 'Kapitelliste einblenden' : 'Kapitelliste ausblenden';
+      btn.setAttribute('aria-expanded', String(!hidden));
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    };
+    try { if (storage?.getItem(RAIL_KEY) === 'hidden') root.classList.add('rail-hidden'); } catch { /* ignore */ }
+    btn.addEventListener('click', () => {
+      const hidden = root.classList.toggle('rail-hidden');
+      try { if (hidden) storage?.setItem(RAIL_KEY, 'hidden'); else storage?.removeItem(RAIL_KEY); } catch { /* not persisted */ }
+      sync();
+    });
+    sync();
   }
 
   /* ---------- drawer (mobile), modal <dialog> with scroll-snap swipe ---------- */
@@ -159,6 +182,7 @@
     const rail = $('#rail');
     if (rail && chapter) {
       rail.innerHTML = railHtml();
+      railToggle();
       drawer();
       scrollspy();
     }

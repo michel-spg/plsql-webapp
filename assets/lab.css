@@ -116,6 +116,10 @@ main > section:focus { outline: none; }
   @keyframes fade-drawer-backdrop { 0% { --drawer-backdrop: 1 } 100% { --drawer-backdrop: 0 } }
 }
 #drawerOpen { display: none; }
+.rail-hidden .shell { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+.rail-hidden .shell > .rail { display: none; }
+#railToggle .pane { transition: opacity .2s; }
+.rail-hidden #railToggle .pane { opacity: 0; }
 
 /* ---------- common components ---------- */
 .eyebrow { font-size: 0.82rem; font-weight: 600; color: var(--accent); letter-spacing: 0.05em; text-transform: uppercase; }
@@ -171,6 +175,7 @@ dl.facts dt { font-weight: 600; } dl.facts dd { margin: 0; }
   .shell { grid-template-columns: minmax(0, 1fr); column-gap: 0; padding: 0 16px; }
   .shell > .rail { display: none; }
   #drawerOpen { display: grid; }
+  #railToggle { display: none; }
 }
 @media (max-width: 639px) {
   .topbar .where { display: none; }

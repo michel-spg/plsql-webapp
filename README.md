@@ -115,7 +115,7 @@ node --test 'tests/*.test.js'
 ## Fortschritt und Datenschutz
 
 Gespeichert wird nur im Browser (`localStorage`): `plsql-lab:progress`, `plsql-lab:code` (Entwürfe der Code-Aufgaben),
-`plsql-lab:theme` (nur wenn vom System abweichend). Zurücksetzen auf der Startseite.
+`plsql-lab:theme` (nur wenn vom System abweichend), `plsql-lab:rail` (Kapitelliste am Desktop ausgeblendet). Zurücksetzen auf der Startseite.
 
 ## Veröffentlichung
 
