@@ -9,6 +9,8 @@ Jedes Kapitel gehört zu einem DBI5-Foliensatz und hat zwei Teile:
 Alle Beispiele verwenden die **Formel1DB**. Eine Datenbank ist zum Üben nicht nötig – die Übungsaufgaben
 zur Formel1DB werden gesondert ausgegeben und in DataGrip/DBeaver gegen Oracle gelöst.
 
+Online: https://michel-spg.github.io/plsql-webapp/
+
 ## Starten
 
 `index.html` im Browser öffnen (`file://` genügt). Kein Build, keine Installation, keine externen Requests.
