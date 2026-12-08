@@ -120,3 +120,13 @@ Gespeichert wird nur im Browser (`localStorage`): `plsql-lab:progress`, `plsql-l
 ## Veröffentlichung
 
 GitHub Pages aus dem Branch `main`, Ordner `/`. `.nojekyll` liefert alle Dateien unverändert aus.
+
+GitHub Pages lässt Dateien 10 Minuten im Browser-Cache. Damit nach einem Update keine alten CSS/JS-Dateien mit neuen
+Seiten gemischt werden, tragen alle Verweise eine Versionsnummer (`assets/lab.css?v=…`). Vor jedem Push, der CSS oder JS
+ändert:
+
+```
+node tools/bump-version.mjs
+```
+
+Der Test `tests/version.test.js` schlägt fehl, wenn ein Verweis keine oder eine abweichende Version hat.
